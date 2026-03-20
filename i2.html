@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arogya AI — Healthcare AI for Every Indian Language</title>
+<meta name="description" content="India's first multilingual medical AI triage platform. Voice-first, 22+ languages, powered by MedGemma + Sarvam AI.">
+<meta property="og:title" content="Arogya AI — Healthcare AI for Every Indian Language">
+<meta property="og:description" content="Patients speak symptoms in their mother tongue. Our AI triages, checks drug safety, reads X-rays, and helps doctors.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏥</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300;1,6..72,400&family=Outfit:wght@300;400;500;600;700&family=Fragment+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+
+/* ── Grain ── */
+body::after{
+  content:'';position:fixed;inset:0;z-index:9999;pointer-events:none;opacity:.03;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:128px;
+}
+
+:root{
+  --bg:#f2efe8;
+  --ink:#141211;
+  --mid:#6b6560;
+  --light:#a09a93;
+  --faint:#ddd9d1;
+  --cream:#e8e4dc;
+  --surface:#fff;
+  --pop:#c0452a;
+  --pop-soft:rgba(192,69,42,0.08);
+  --teal:#1a7a5a;
+  --teal-soft:rgba(30,107,90,0.07);
+  --teal-mid:rgba(30,107,90,0.15);
+}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);color:var(--ink);
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+
+/* ── Cursor blob ── */
+.blob{
+  position:fixed;width:300px;height:300px;border-radius:50%;
+  background:radial-gradient(circle,rgba(30,107,90,0.06),transparent 70%);
+  pointer-events:none;z-index:0;
+  transform:translate(-50%,-50%);
+  transition:left .5s cubic-bezier(.16,1,.3,1),top .5s cubic-bezier(.16,1,.3,1);
+}
+
+/* ── Topbar ── */
+.topbar{
+  padding:.75rem 2.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  font-family:'Fragment Mono',monospace;font-size:.65rem;
+  color:var(--light);letter-spacing:.04em;
+  border-bottom:1px solid var(--faint);
+}
+@media(max-width:600px){.topbar{padding:.75rem 1.25rem}.topbar .hide-m{display:none}}
+
+/* ── Nav ── */
+nav{
+  position:sticky;top:0;z-index:100;
+  padding:1rem 2.5rem;
+  display:flex;justify-content:space-between;align-items:center;
+  background:rgba(242,239,232,0.85);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--faint);
+  transition:box-shadow .3s;
+}
+nav.scrolled{box-shadow:0 2px 20px rgba(0,0,0,0.04)}
+@media(max-width:600px){nav{padding:1rem 1.25rem}}
+.logo{display:flex;align-items:center;gap:.6rem;text-decoration:none;color:var(--ink)}
+.logo-ring{
+  width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--ink);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Newsreader',serif;font-size:15px;font-weight:300;
+  transition:all .35s;
+}
+.logo:hover .logo-ring{background:var(--ink);color:var(--bg)}
+.logo-word{font-family:'Newsreader',serif;font-size:1.25rem;font-weight:300;letter-spacing:-.01em}
+.nav-links{display:flex;gap:1.5rem;align-items:center}
+.nav-links a{
+  font-size:.8rem;font-weight:500;letter-spacing:.01em;
+  color:var(--mid);text-decoration:none;transition:color .25s;
+  position:relative;
+}
+.nav-links a:hover{color:var(--ink)}
+.nav-links a::after{
+  content:'';position:absolute;bottom:-2px;left:0;right:0;
+  height:1px;background:var(--teal);transform:scaleX(0);
+  transition:transform .3s;transform-origin:left;
+}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-pill{
+  padding:.5rem 1.1rem;border-radius:100px;
+  background:var(--ink);color:var(--bg) !important;
+  font-size:.78rem !important;font-weight:500;text-decoration:none;
+  transition:all .3s;
+}
+.nav-pill::after{display:none !important}
+.nav-pill:hover{background:var(--teal);color:#fff !important;transform:translateY(-1px)}
+
+/* Mobile menu */
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:.25rem}
+.hamburger svg{width:22px;height:22px;stroke:var(--ink);stroke-width:2}
+@media(max-width:700px){
+  .nav-links{
+    position:fixed;top:0;right:0;bottom:0;
+    width:260px;background:var(--bg);
+    flex-direction:column;align-items:flex-start;
+    padding:5rem 2rem;gap:1.25rem;
+    border-left:1px solid var(--faint);
+    transform:translateX(100%);transition:transform .4s cubic-bezier(.16,1,.3,1);
+    z-index:200;
+    box-shadow:-8px 0 30px rgba(0,0,0,0.05);
+  }
+  .nav-links.open{transform:translateX(0)}
+  .nav-links a{font-size:.95rem}
+  .hamburger{display:block;z-index:201}
+  .overlay{
+    position:fixed;inset:0;background:rgba(0,0,0,0.15);
+    z-index:199;opacity:0;pointer-events:none;transition:opacity .3s;
+  }
+  .overlay.show{opacity:1;pointer-events:auto}
+}
+
+/* ── Hero ── */
+.hero{
+  max-width:1200px;margin:0 auto;
+  padding:5rem 2.5rem 4rem;
+  display:grid;grid-template-columns:1.1fr 1fr;gap:3.5rem;
+  align-items:center;position:relative;z-index:1;
+}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:3.5rem 1.25rem 2.5rem;gap:2rem}}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:.5rem;
+  font-family:'Fragment Mono',monospace;font-size:.67rem;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--teal);
+  margin-bottom:1.75rem;
+}
+.hero-tag .ln{width:28px;height:1px;background:var(--teal)}
+.hero h1{
+  font-family:'Newsreader',serif;
+  font-size:clamp(2.4rem,5.2vw,4.4rem);
+  font-weight:300;line-height:1.08;letter-spacing:-.03em;
+  margin-bottom:1.5rem;
+}
+.hero h1 .it{font-style:italic;color:var(--pop)}
+.hero h1 .tl{color:var(--teal)}
+.hero-body{
+  font-size:.98rem;line-height:1.85;color:var(--mid);
+  font-weight:300;max-width:460px;margin-bottom:2.25rem;
+}
+.hero-btns{display:flex;gap:.6rem;flex-wrap:wrap}
+.btn-p{
+  display:inline-flex;align-items:center;gap:.4rem;
+  padding:.7rem 1.6rem;border-radius:100px;border:none;
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.86rem;font-weight:500;
+  cursor:pointer;transition:all .3s;text-decoration:none;
+}
+.btn-p:hover{background:var(--teal);color:#fff;transform:translateY(-2px)}
+.btn-p svg{width:14px;height:14px}
+.btn-g{
+  padding:.7rem 1.6rem;border-radius:100px;
+  border:1px solid var(--faint);background:transparent;
+  color:var(--ink);font-family:'Outfit',sans-serif;
+  font-size:.86rem;font-weight:500;cursor:pointer;
+  transition:all .3s;text-decoration:none;
+}
+.btn-g:hover{border-color:var(--ink)}
+
+/* Hero card */
+.hero-card{
+  background:var(--surface);border-radius:18px;padding:2rem;
+  border:1px solid var(--faint);position:relative;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,0.02),0 16px 50px rgba(0,0,0,0.04);
+}
+.hero-card::before{
+  content:'';position:absolute;top:0;right:0;
+  width:100px;height:100px;border-radius:0 18px 0 100px;
+  background:var(--teal-soft);
+}
+.hc-label{
+  font-family:'Fragment Mono',monospace;font-size:.6rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--light);
+  margin-bottom:1.25rem;position:relative;z-index:1;
+}
+.hc-convo{display:flex;flex-direction:column;gap:.8rem;position:relative;z-index:1}
+.hc-msg{padding:.85rem 1.1rem;border-radius:14px;font-size:.84rem;line-height:1.55;max-width:92%}
+.hc-p{background:var(--cream);align-self:flex-start;border-bottom-left-radius:4px}
+.hc-a{background:var(--teal);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.hc-lang{font-family:'Fragment Mono',monospace;font-size:.58rem;margin-bottom:.3rem;display:block}
+.hc-p .hc-lang{color:var(--light)}
+.hc-a .hc-lang{color:rgba(255,255,255,0.5)}
+.hc-foot{
+  margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--faint);
+  display:flex;justify-content:space-between;align-items:center;
+  position:relative;z-index:1;
+}
+.hc-triage{
+  font-family:'Fragment Mono',monospace;font-size:.66rem;
+  padding:.3rem .7rem;border-radius:6px;
+  background:var(--pop-soft);color:var(--pop);font-weight:500;
+}
+.hc-pw{font-size:.6rem;color:var(--light)}
+
+/* ── Marquee ── */
+.marquee-wrap{
+  overflow:hidden;padding:2rem 0;
+  border-top:1px solid var(--faint);border-bottom:1px solid var(--faint);
+  position:relative;z-index:1;
+}
+.marquee{display:flex;gap:2.5rem;animation:scrl 30s linear infinite;width:max-content}
+@keyframes scrl{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.marquee span{
+  font-family:'Newsreader',serif;font-size:clamp(.9rem,1.8vw,1.15rem);
+  font-weight:300;font-style:italic;color:var(--light);white-space:nowrap;
+}
+.marquee span b{font-weight:400;font-style:normal;color:var(--mid)}
+
+/* ── Section utility ── */
+.section{max-width:1100px;margin:0 auto;padding:5rem 2.5rem;position:relative;z-index:1}
+@media(max-width:600px){.section{padding:3.5rem 1.25rem}}
+.sep{max-width:1100px;margin:0 auto;border:none;border-top:1px solid var(--faint)}
+.section-label{
+  font-family:'Fragment Mono',monospace;font-size:.67rem;
+  letter-spacing:.12em;text-transform:uppercase;color:var(--teal);
+  margin-bottom:1rem;
+}
+.section-h{
+  font-family:'Newsreader',serif;font-size:clamp(1.7rem,3.8vw,2.5rem);
+  font-weight:300;line-height:1.2;letter-spacing:-.02em;
+  margin-bottom:.75rem;
+}
+.section-sub{font-size:.9rem;color:var(--mid);font-weight:300;line-height:1.7;max-width:520px}
+
+/* ── Features ── */
+.feat-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:var(--faint);border-radius:16px;overflow:hidden;margin-top:2.5rem;
+}
+@media(max-width:700px){.feat-grid{grid-template-columns:1fr}}
+.f{background:var(--bg);padding:2rem;transition:background .35s;cursor:default}
+.f:hover{background:var(--surface)}
+.f-icon{
+  width:42px;height:42px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.2rem;margin-bottom:1.1rem;
+}
+.f:nth-child(1) .f-icon,.f:nth-child(5) .f-icon{background:var(--teal-soft)}
+.f:nth-child(2) .f-icon,.f:nth-child(6) .f-icon{background:var(--pop-soft)}
+.f:nth-child(3) .f-icon{background:rgba(80,80,200,0.06)}
+.f:nth-child(4) .f-icon{background:rgba(200,160,40,0.08)}
+.f h3{font-family:'Newsreader',serif;font-size:1.05rem;font-weight:400;margin-bottom:.4rem}
+.f p{font-size:.8rem;color:var(--mid);line-height:1.7;font-weight:300}
+
+/* ── How it works ── */
+.how-steps{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:2.5rem;
+  counter-reset:step;
+}
+@media(max-width:700px){.how-steps{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.how-steps{grid-template-columns:1fr}}
+.step{
+  background:var(--surface);border:1px solid var(--faint);
+  border-radius:14px;padding:1.75rem;
+  position:relative;counter-increment:step;
+  transition:transform .3s,box-shadow .3s;
+}
+.step:hover{transform:translateY(-4px);box-shadow:0 8px 30px rgba(0,0,0,0.04)}
+.step::before{
+  content:counter(step,decimal-leading-zero);
+  font-family:'Fragment Mono',monospace;font-size:.65rem;
+  color:var(--teal);display:block;margin-bottom:1rem;
+}
+.step h3{font-family:'Newsreader',serif;font-size:1rem;font-weight:400;margin-bottom:.4rem}
+.step p{font-size:.78rem;color:var(--mid);line-height:1.7;font-weight:300}
+.step-arrow{
+  position:absolute;right:-1.1rem;top:50%;transform:translateY(-50%);
+  color:var(--faint);font-size:1.2rem;
+}
+@media(max-width:700px){.step-arrow{display:none}}
+
+/* ── Stack ── */
+.stack-content{margin-top:2rem}
+.stack-row{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1.5rem}
+.stack-cat{
+  font-family:'Fragment Mono',monospace;font-size:.62rem;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--light);
+  margin-bottom:.6rem;width:100%;
+}
+.chip{
+  font-family:'Fragment Mono',monospace;font-size:.7rem;
+  padding:.4rem .9rem;border-radius:100px;
+  border:1px solid var(--faint);color:var(--mid);
+  transition:all .3s;cursor:default;
+}
+.chip:hover{border-color:var(--teal);color:var(--teal)}
+.chip.em{border-color:var(--teal);color:var(--teal);background:var(--teal-soft)}
+.chip.pop{border-color:var(--pop);color:var(--pop);background:var(--pop-soft)}
+
+/* ── Numbers ── */
+.nums{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem;margin-top:2.5rem;
+}
+@media(max-width:600px){.nums{grid-template-columns:repeat(2,1fr)}}
+.num{
+  border:1px solid var(--faint);border-radius:14px;
+  padding:1.75rem;background:var(--surface);text-align:center;
+  transition:transform .3s,box-shadow .3s;
+}
+.num:hover{transform:translateY(-3px);box-shadow:0 8px 30px rgba(0,0,0,0.04)}
+.num-v{font-family:'Newsreader',serif;font-size:clamp(1.6rem,3vw,2.4rem);font-weight:300;color:var(--teal)}
+.num-l{font-size:.73rem;color:var(--light);margin-top:.2rem;line-height:1.4}
+
+/* ── About ── */
+.about-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:3rem;margin-top:2.5rem;
+  align-items:start;
+}
+@media(max-width:700px){.about-grid{grid-template-columns:1fr;gap:1.5rem}}
+.about-card{
+  background:var(--surface);border:1px solid var(--faint);
+  border-radius:16px;padding:2.25rem;
+}
+.about-card h3{
+  font-family:'Newsreader',serif;font-size:1.2rem;font-weight:400;
+  margin-bottom:.75rem;
+}
+.about-card p{font-size:.85rem;color:var(--mid);line-height:1.8;font-weight:300}
+.about-card .quote{
+  font-family:'Newsreader',serif;font-style:italic;
+  font-size:1.05rem;color:var(--ink);line-height:1.7;
+  padding-left:1.25rem;border-left:2px solid var(--teal);
+  margin-top:1rem;
+}
+
+/* ── Waitlist CTA ── */
+.waitlist{
+  max-width:640px;margin:0 auto;text-align:center;
+  padding:5rem 2rem;position:relative;z-index:1;
+}
+.waitlist h2{
+  font-family:'Newsreader',serif;font-size:clamp(1.6rem,3.5vw,2.3rem);
+  font-weight:300;margin-bottom:.6rem;
+}
+.waitlist h2 em{font-style:italic;color:var(--pop)}
+.waitlist>p{font-size:.9rem;color:var(--mid);font-weight:300;margin-bottom:2rem;line-height:1.6}
+.wl-form{display:flex;gap:.5rem;justify-content:center;flex-wrap:wrap}
+.wl-form input{
+  padding:.75rem 1.15rem;width:280px;max-width:70vw;
+  border:1px solid var(--faint);border-radius:100px;
+  background:var(--surface);font-family:'Outfit',sans-serif;
+  font-size:.88rem;color:var(--ink);outline:none;transition:border-color .3s;
+}
+.wl-form input:focus{border-color:var(--teal)}
+.wl-form input::placeholder{color:var(--light)}
+.wl-form button{
+  padding:.75rem 1.5rem;border-radius:100px;border:none;
+  background:var(--ink);color:var(--bg);
+  font-family:'Outfit',sans-serif;font-size:.88rem;
+  font-weight:500;cursor:pointer;transition:all .3s;
+}
+.wl-form button:hover{background:var(--teal);color:#fff}
+.wl-success{
+  display:none;margin-top:1rem;
+  font-size:.85rem;color:var(--teal);
+}
+.wl-count{
+  margin-top:1.25rem;
+  font-family:'Fragment Mono',monospace;font-size:.7rem;
+  color:var(--light);
+}
+
+/* ── Footer ── */
+footer{
+  max-width:1100px;margin:0 auto;
+  padding:4rem 2.5rem 2rem;
+  display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;
+  gap:2.5rem;position:relative;z-index:1;
+}
+@media(max-width:700px){footer{grid-template-columns:1fr 1fr;padding:3rem 1.25rem 2rem}}
+@media(max-width:480px){footer{grid-template-columns:1fr}}
+.f-brand h3{
+  font-family:'Newsreader',serif;font-size:1.35rem;font-weight:300;margin-bottom:.6rem;
+}
+.f-brand h3 em{font-style:italic;color:var(--teal)}
+.f-brand p{font-size:.8rem;color:var(--mid);line-height:1.7;font-weight:300;max-width:280px}
+.f-col h4{
+  font-family:'Fragment Mono',monospace;font-size:.62rem;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--light);margin-bottom:.85rem;
+}
+.f-col a{
+  display:block;font-size:.82rem;color:var(--mid);
+  text-decoration:none;margin-bottom:.5rem;transition:color .2s;
+}
+.f-col a:hover{color:var(--teal)}
+.bottom-bar{
+  max-width:1100px;margin:0 auto;
+  padding:1.25rem 2.5rem;border-top:1px solid var(--faint);
+  display:flex;justify-content:space-between;
+  font-size:.66rem;color:var(--light);flex-wrap:wrap;gap:.5rem;
+  position:relative;z-index:1;
+}
+.disclaimer{
+  max-width:800px;margin:0 auto;padding:.75rem 2rem 2.5rem;
+  text-align:center;font-size:.6rem;color:#bbb;line-height:1.8;
+  position:relative;z-index:1;
+}
+
+/* ── Animations ── */
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s ease,transform .6s ease}
+.reveal.visible{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<div class="blob" id="blob"></div>
+<div class="overlay" id="overlay"></div>
+
+<div class="topbar">
+  <span>Arogya AI · Bengaluru, India</span>
+  <span class="hide-m">Healthcare × Artificial Intelligence × 22 Indian Languages</span>
+</div>
+
+<!-- ── Nav ── -->
+<nav id="nav">
+  <a href="#top" class="logo">
+    <div class="logo-ring">A</div>
+    <span class="logo-word">Arogya</span>
+  </a>
+  <button class="hamburger" id="menuBtn" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+  </button>
+  <div class="nav-links" id="navLinks">
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#stack">Tech Stack</a>
+    <a href="#about">About</a>
+    <a href="#waitlist" class="nav-pill">Join Waitlist</a>
+  </div>
+</nav>
+
+<!-- ── Hero ── -->
+<section class="hero" id="top">
+  <div class="hero-left">
+    <div class="hero-tag"><span class="ln"></span>Launching 2026</div>
+    <h1>Medical AI<br>that speaks<br><span class="it">every</span> <span class="tl">Indian</span><br>language</h1>
+    <p class="hero-body">
+      Patients describe symptoms by voice in their mother tongue — 
+      Hindi, Kannada, Tamil, or any of 22+ Indian languages. 
+      Our AI triages, checks drug safety, interprets labs, reads X-rays 
+      — and responds in the patient's own language.
+    </p>
+    <div class="hero-btns">
+      <a href="#waitlist" class="btn-p">
+        Join Waitlist
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#features" class="btn-g">See Features</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-card">
+      <div class="hc-label">Live Conversation Preview</div>
+      <div class="hc-convo" id="convo"></div>
+      <div class="hc-foot">
+        <span class="hc-triage">🚨 तुरंत डॉक्टर से मिलें</span>
+        <span class="hc-pw">Powered by MedGemma + Sarvam</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Marquee ── -->
+<div class="marquee-wrap">
+  <div class="marquee" id="marquee"></div>
+</div>
+
+<hr class="sep">
+
+<!-- ── Features ── -->
+<section class="section" id="features">
+  <div class="reveal">
+    <div class="section-label">Features</div>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:1rem">
+      <div>
+        <h2 class="section-h">What Arogya does<br>for clinics</h2>
+      </div>
+      <p class="section-sub">Six AI modules working together to reduce doctor workload by up to 40% and improve patient access across languages.</p>
+    </div>
+  </div>
+  <div class="feat-grid reveal">
+    <div class="f">
+      <div class="f-icon">🗣️</div>
+      <h3>Voice triage</h3>
+      <p>Patients speak in Hindi, Kannada, Tamil, Telugu — any of 22 languages. Sarvam Saaras transcribes, MedGemma analyzes, and the AI responds back <em>in the patient's own language</em>.</p>
+    </div>
+    <div class="f">
+      <div class="f-icon">🧠</div>
+      <h3>Grounded reasoning</h3>
+      <p>MedGemma handles clinical logic, grounded by PubMed RAG and verified databases. Tool-augmented — never hallucinating on safety-critical queries.</p>
+    </div>
+    <div class="f">
+      <div class="f-icon">💊</div>
+      <h3>Drug safety</h3>
+      <p>Real-time interaction checks via OpenFDA. Deterministic database lookups — not probabilistic guesses — for every medication combination.</p>
+    </div>
+    <div class="f">
+      <div class="f-icon">🩻</div>
+      <h3>Imaging analysis</h3>
+      <p>Upload chest X-rays or skin photos. MedGemma's vision encoder — trained on radiology, dermatology, pathology — provides preliminary reads.</p>
+    </div>
+    <div class="f">
+      <div class="f-icon">📋</div>
+      <h3>Auto documentation</h3>
+      <p>SOAP notes, ICD-10 coding, and visit summaries generated from doctor-patient conversations. Dictate naturally, Arogya documents.</p>
+    </div>
+    <div class="f">
+      <div class="f-icon">🔐</div>
+      <h3>Privacy-first</h3>
+      <p>On-premise deployable. Patient data never leaves the clinic network. Architected for DISHA compliance from the ground up.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── How it works ── -->
+<section class="section" id="how">
+  <div class="reveal">
+    <div class="section-label">How It Works</div>
+    <h2 class="section-h">From patient voice to doctor insight</h2>
+    <p class="section-sub">A four-step pipeline that transforms a patient's spoken symptoms into actionable clinical intelligence.</p>
+  </div>
+  <div class="how-steps reveal">
+    <div class="step">
+      <h3>Patient speaks</h3>
+      <p>Patient describes how they feel in simple everyday words — "pet mein dard", "talenoovu", "I feel dizzy" — in any of 22 Indian languages. No medical jargon needed.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <h3>AI transcribes & understands</h3>
+      <p>Sarvam Saaras converts speech to text. MedGemma extracts symptoms, checks history, identifies urgency signals.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <h3>Cross-references & verifies</h3>
+      <p>AI recommends what medicine to take, what to avoid, home remedies to try, and when to see a doctor — all in the patient's own language. Drug safety verified via FDA databases.</p>
+      <span class="step-arrow">→</span>
+    </div>
+    <div class="step">
+      <h3>Doctor gets a report</h3>
+      <p>Triage level, symptom summary, drug alerts, and preliminary findings — all ready before the consultation begins.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── Tech Stack ── -->
+<section class="section" id="stack">
+  <div class="reveal">
+    <div class="section-label">Tech Stack</div>
+    <h2 class="section-h">Built on open-source medical AI</h2>
+    <p class="section-sub">Six Google Health AI models + Sarvam's Indian language stack + production-grade MLOps tooling.</p>
+  </div>
+  <div class="stack-content reveal">
+    <div class="stack-row">
+      <div class="stack-cat">Core Medical AI</div>
+      <span class="chip em">MedGemma 4B</span>
+      <span class="chip em">MedASR</span>
+      <span class="chip em">MedSigLIP</span>
+      <span class="chip em">TxGemma</span>
+    </div>
+    <div class="stack-row">
+      <div class="stack-cat">Indian Languages</div>
+      <span class="chip pop">Sarvam Saaras (STT)</span>
+      <span class="chip pop">Sarvam Bulbul (TTS)</span>
+      <span class="chip pop">Sarvam Translation</span>
+      <span class="chip pop">Sarvam LLM</span>
+    </div>
+    <div class="stack-row">
+      <div class="stack-cat">Infrastructure & MLOps</div>
+      <span class="chip">LangGraph</span>
+      <span class="chip">ChromaDB</span>
+      <span class="chip">FastAPI</span>
+      <span class="chip">QLoRA</span>
+      <span class="chip">RAGAS</span>
+      <span class="chip">MLflow</span>
+      <span class="chip">Docker</span>
+      <span class="chip">GitHub Actions</span>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── Numbers ── -->
+<section class="section">
+  <div class="reveal">
+    <div class="section-label">Impact</div>
+    <h2 class="section-h">The numbers that drive us</h2>
+  </div>
+  <div class="nums reveal">
+    <div class="num"><div class="num-v">22+</div><div class="num-l">Indian languages<br>supported</div></div>
+    <div class="num"><div class="num-v">1:1500</div><div class="num-l">Doctor-to-patient<br>ratio in India</div></div>
+    <div class="num"><div class="num-v">6</div><div class="num-l">Google Health AI<br>models integrated</div></div>
+    <div class="num"><div class="num-v">₹0</div><div class="num-l">Cost for patients<br>always free</div></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── About ── -->
+<section class="section" id="about">
+  <div class="reveal">
+    <div class="section-label">About</div>
+    <h2 class="section-h">Why we're building Arogya</h2>
+  </div>
+  <div class="about-grid reveal">
+    <div class="about-card">
+      <h3>The problem</h3>
+      <p>India's healthcare system serves 1.4 billion people with just 1 million doctors. Most patients speak regional languages, but every medical AI tool only works in English. Doctors are overwhelmed, patients wait hours, and consultations are rushed.</p>
+      <div class="quote">"The best medical AI in the world is useless if it can't understand the patient sitting in front of it."</div>
+    </div>
+    <div class="about-card">
+      <h3>Our approach</h3>
+      <p>We combine Google's MedGemma — the most capable open medical AI — with Sarvam AI's Indian language stack covering 22 languages. MedGemma handles clinical reasoning and imaging. Sarvam handles voice, translation, and language understanding. Together: healthcare AI that actually works for India.</p>
+      <p style="margin-top:1rem"><strong>Based in Bengaluru.</strong> Built for every Indian clinic.</p>
+    </div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── Waitlist ── -->
+<section class="waitlist" id="waitlist">
+  <div class="reveal">
+    <h2>Be the first to<br>experience <em>Arogya</em></h2>
+    <p>We're onboarding pilot clinics in Bengaluru. Join the waitlist for early access.</p>
+    <form class="wl-form" id="wlForm">
+      <input type="email" id="wlEmail" placeholder="you@clinic.com" required>
+      <button type="submit">Join Waitlist</button>
+    </form>
+    <div class="wl-success" id="wlSuccess">✓ You're on the list! We'll reach out soon.</div>
+    <div class="wl-count" id="wlCount"></div>
+  </div>
+</section>
+
+<hr class="sep">
+
+<!-- ── Footer ── -->
+<footer>
+  <div class="f-brand">
+    <h3><em>Arogya</em> means wellness.</h3>
+    <p>Building healthcare AI from Bengaluru for every Indian language and every Indian clinic. Launching 2026.</p>
+  </div>
+  <div class="f-col">
+    <h4>Product</h4>
+    <a href="#features">Features</a>
+    <a href="#how">How It Works</a>
+    <a href="#stack">Tech Stack</a>
+  </div>
+  <div class="f-col">
+    <h4>Company</h4>
+    <a href="#about">About</a>
+    <a href="#waitlist">Early Access</a>
+  </div>
+  <div class="f-col">
+    <h4>Connect</h4>
+    <a href="https://github.com/pruthvihosmani" target="_blank">GitHub</a>
+    <a href="https://www.linkedin.com/in/pruthvihosmani/" target="_blank">LinkedIn</a>
+    <a href="https://x.com/PruthviHosmani" target="_blank">X / Twitter</a>
+  </div>
+</footer>
+
+<div class="bottom-bar">
+  <span>© 2026 Arogya AI · All rights reserved</span>
+  <span>Bengaluru, Karnataka, India</span>
+</div>
+
+<div class="disclaimer">
+  ⚠️ Arogya AI is in development. It is not a certified medical device and must not be used for real clinical decisions. Always consult qualified healthcare professionals. All triage and imaging outputs are preliminary and require independent clinical verification.
+</div>
+
+<script>
+// ── Mobile menu ──
+const menuBtn=document.getElementById('menuBtn');
+const navLinks=document.getElementById('navLinks');
+const overlay=document.getElementById('overlay');
+menuBtn.addEventListener('click',()=>{
+  navLinks.classList.toggle('open');
+  overlay.classList.toggle('show');
+});
+overlay.addEventListener('click',()=>{
+  navLinks.classList.remove('open');
+  overlay.classList.remove('show');
+});
+// Close menu on link click
+navLinks.querySelectorAll('a').forEach(a=>{
+  a.addEventListener('click',()=>{
+    navLinks.classList.remove('open');
+    overlay.classList.remove('show');
+  });
+});
+
+// ── Nav scroll shadow ──
+const nav=document.getElementById('nav');
+window.addEventListener('scroll',()=>{
+  nav.classList.toggle('scrolled',window.scrollY>10);
+},{passive:true});
+
+// ── Cursor blob ──
+const blob=document.getElementById('blob');
+if(window.matchMedia('(pointer:fine)').matches){
+  document.addEventListener('mousemove',e=>{blob.style.left=e.clientX+'px';blob.style.top=e.clientY+'px'});
+}else{blob.style.display='none'}
+
+// ── Scroll reveal ──
+const reveals=document.querySelectorAll('.reveal');
+const revealObs=new IntersectionObserver((entries)=>{
+  entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');revealObs.unobserve(e.target)}});
+},{threshold:0.15});
+reveals.forEach(el=>revealObs.observe(el));
+
+// ── Multi-language cycling conversations ──
+const convoEl=document.getElementById('convo');
+const triageEl=document.querySelector('.hc-triage');
+
+const conversations=[
+  // Hindi — chest pain: patient describes pain simply, AI gives full guidance
+  {
+    triage:'🚨 तुरंत डॉक्टर से मिलें',
+    msgs:[
+      {type:'p',lang:'Patient · हिन्दी',text:'मुझे दो दिन से सीने में बहुत दर्द हो रहा है, साँस लेना मुश्किल हो रहा है। बहुत पसीना आ रहा है। क्या करूँ?'},
+      {type:'a',lang:'Arogya AI · हिन्दी',text:'🔴 <strong>तुरंत 108 एम्बुलेंस बुलाएँ या नज़दीकी अस्पताल जाएँ।</strong> अभी: बैठ जाएँ या टेक लगाकर लेट जाएँ, तंग कपड़े ढीले करें। किसी को अपने पास रखें। <strong>अकेले गाड़ी न चलाएँ।</strong>'},
+      {type:'p',lang:'Patient · हिन्दी',text:'अस्पताल जाने तक कुछ खा-पी सकता हूँ? कोई गोली लूँ?'},
+      {type:'a',lang:'Arogya AI · हिन्दी',text:'❌ <strong>कुछ भी न खाएँ-पीएँ।</strong> अगर घर में Aspirin 325mg है तो एक गोली चबाकर खाएँ (निगलें नहीं, चबाएँ)। और कोई दवाई न लें। डॉक्टर को बताएँ कि दर्द कब शुरू हुआ और कहाँ-कहाँ जाता है।'},
+    ]
+  },
+  // Kannada — child fever: parent asks what to do, AI guides step by step
+  {
+    triage:'⚠️ ಇಂದೇ ವೈದ್ಯರ ಬಳಿ ಹೋಗಿ',
+    msgs:[
+      {type:'p',lang:'Patient · ಕನ್ನಡ',text:'ನನ್ನ ಮಗುವಿಗೆ ಮೂರು ದಿನದಿಂದ ಜ್ವರ ಬರುತ್ತಿದೆ, ಮೈ ಬಿಸಿ ಆಗಿದೆ, ಊಟ ಮಾಡ್ತಿಲ್ಲ. ಏನ್ ಮಾಡ್ಬೇಕು?'},
+      {type:'a',lang:'Arogya AI · ಕನ್ನಡ',text:'<strong>ಇಂದೇ ವೈದ್ಯರ ಬಳಿ ಹೋಗಿ.</strong> ಅಲ್ಲಿಯವರೆಗೆ: ಮಗುವಿನ ತೂಕಕ್ಕೆ ತಕ್ಕಂತೆ <strong>Paracetamol syrup</strong> ಕೊಡಿ (ಪ್ಯಾಕೆಟ್ ಮೇಲಿನ ಡೋಸ್ ನೋಡಿ). ಹಣೆಗೆ ತಂಪು ಬಟ್ಟೆ ಇಡಿ. ಸಾಕಷ್ಟು ನೀರು, ORS, ಮಜ್ಜಿಗೆ ಕೊಡಿ.'},
+      {type:'p',lang:'Patient · ಕನ್ನಡ',text:'ಮಗು ಮೈಮೇಲೆ ಸಣ್ಣ ಸಣ್ಣ ಗುಳ್ಳೆ ಬಂದಿವೆ. ಅದು ಏನು?'},
+      {type:'a',lang:'Arogya AI · ಕನ್ನಡ',text:'⚠️ ಜ್ವರ + ಗುಳ್ಳೆ ಸೇರಿ ಬಂದರೆ <strong>ಡೆಂಗ್ಯೂ ಅಥವಾ ಚಿಕನ್‌ಪಾಕ್ಸ್ ಆಗಿರಬಹುದು.</strong> ಗುಳ್ಳೆ ಒಡೆಯಬೇಡಿ, ಮಗುವನ್ನು ಕೆರೆಯಲು ಬಿಡಬೇಡಿ. <strong>ಇಂದೇ ವೈದ್ಯರ ಬಳಿ ರಕ್ತ ಪರೀಕ್ಷೆ ಮಾಡಿಸಿ.</strong>'},
+    ]
+  },
+  // English — stomach pain: patient just describes feeling, AI prescribes action
+  {
+    triage:'📋 Try this, see doctor if no relief in 2 days',
+    msgs:[
+      {type:'p',lang:'Patient · English',text:'My stomach has been hurting a lot after eating for the past week. I feel bloated and sometimes nauseous. What should I do?'},
+      {type:'a',lang:'Arogya AI · English',text:'This sounds like <strong>acidity or gastritis.</strong> Here\'s what to do now: Take an antacid like <strong>Pantoprazole 40mg</strong> once daily, 30 mins before breakfast. Avoid spicy, oily food and tea/coffee on empty stomach. Eat small meals. <strong>No painkillers like ibuprofen</strong> — they make it worse.'},
+      {type:'p',lang:'Patient · English',text:'It\'s getting worse at night. I can\'t sleep properly. Is this serious?'},
+      {type:'a',lang:'Arogya AI · English',text:'Night-time pain that wakes you up needs attention. <strong>See a doctor within 2 days.</strong> Tonight: don\'t eat anything 2 hours before bed, sleep with your head slightly elevated (extra pillow). If you see <strong>blood in vomit or black stool — go to ER immediately.</strong>'},
+    ]
+  },
+];
+
+let currentConvo=0;
+let msgIdx=0;
+
+// Language indicator above the card
+const langIndicator=document.createElement('div');
+langIndicator.style.cssText='font-family:"Fragment Mono",monospace;font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;color:var(--teal);text-align:center;margin-bottom:.6rem;transition:opacity .4s';
+const langNames=['हिन्दी · Hindi','ಕನ್ನಡ · Kannada','English'];
+langIndicator.textContent='● '+langNames[0];
+const heroCard=document.querySelector('.hero-card');
+heroCard.insertBefore(langIndicator,heroCard.firstChild);
+
+function clearConvo(){
+  const existing=convoEl.querySelectorAll('.hc-msg');
+  existing.forEach((el,i)=>{
+    el.style.transition='opacity .25s ease '+(i*0.04)+'s,transform .25s ease '+(i*0.04)+'s';
+    el.style.opacity='0';
+    el.style.transform='translateY(-5px)';
+  });
+  return new Promise(r=>setTimeout(()=>{convoEl.innerHTML='';r()},350));
+}
+
+function addMessage(){
+  const conv=conversations[currentConvo];
+  if(msgIdx>=conv.msgs.length){
+    setTimeout(async()=>{
+      await clearConvo();
+      currentConvo=(currentConvo+1)%conversations.length;
+      msgIdx=0;
+      const next=conversations[currentConvo];
+      triageEl.innerHTML=next.triage;
+      langIndicator.style.opacity='0';
+      setTimeout(()=>{
+        langIndicator.textContent='● '+langNames[currentConvo];
+        langIndicator.style.opacity='1';
+      },200);
+      setTimeout(addMessage,500);
+    },3000);
+    return;
+  }
+  const m=conv.msgs[msgIdx];
+  const div=document.createElement('div');
+  div.className='hc-msg '+(m.type==='p'?'hc-p':'hc-a');
+  div.style.opacity='0';div.style.transform='translateY(8px)';
+  div.innerHTML='<span class="hc-lang">'+m.lang+'</span>'+m.text;
+  convoEl.appendChild(div);
+  requestAnimationFrame(()=>{
+    div.style.transition='opacity .4s ease,transform .4s ease';
+    div.style.opacity='1';div.style.transform='translateY(0)';
+  });
+  msgIdx++;
+  setTimeout(addMessage,1500);
+}
+setTimeout(addMessage,800);
+
+// ── Marquee content ──
+const mItems=['22+ Indian Languages','ಕನ್ನಡ · हिन्दी · English','MedGemma Powered','Voice-First Triage','Drug Safety · ಔಷಧ ಸುರಕ್ಷತೆ','X-Ray Analysis','Sarvam AI Languages','SOAP Note Generation','दवा जाँच · Drug Check','On-Premise Deployable','Lab Reports · ಲ್ಯಾಬ್ ವರದಿ','DISHA Compliant'];
+const mEl=document.getElementById('marquee');
+let mHTML='';
+for(let r=0;r<3;r++){mItems.forEach((t,i)=>{mHTML+=`<span>${i%2===0?'<b>'+t+'</b>':t}</span><span>·</span>`})}
+mEl.innerHTML=mHTML;
+
+// ── Waitlist (localStorage backend) ──
+const wlForm=document.getElementById('wlForm');
+const wlEmail=document.getElementById('wlEmail');
+const wlSuccess=document.getElementById('wlSuccess');
+const wlCount=document.getElementById('wlCount');
+
+function getWaitlist(){
+  try{return JSON.parse(localStorage.getItem('arogya_waitlist')||'[]')}catch{return[]}
+}
+function updateCount(){
+  const list=getWaitlist();
+  if(list.length>0)wlCount.textContent=list.length+' '+(list.length===1?'person has':'people have')+' joined the waitlist';
+}
+updateCount();
+
+wlForm.addEventListener('submit',e=>{
+  e.preventDefault();
+  const email=wlEmail.value.trim();
+  if(!email)return;
+  const list=getWaitlist();
+  if(!list.includes(email)){
+    list.push(email);
+    localStorage.setItem('arogya_waitlist',JSON.stringify(list));
+  }
+  wlForm.style.display='none';
+  wlSuccess.style.display='block';
+  updateCount();
+});
+</script>
+</body>
+</html>
